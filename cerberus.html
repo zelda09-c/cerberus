@@ -70,6 +70,7 @@
       conn.on('error', err => appendMessage("Erreur de connexion: " + err));
     }
 
+    // ==== Créer un lien ====
     document.getElementById('createBtn').onclick = () => {
       peer = new Peer(null, peerOpts);
 
@@ -83,24 +84,32 @@
       peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
+    // ==== Rejoindre un lien ====
     document.getElementById('joinBtn').onclick = () => {
       const link = document.getElementById('joinInput').value;
-      if (!link.includes("id=")) {
+      const id = link.split("id=")[1];
+      if (!id) {
         alert("Lien invalide !");
         return;
       }
-      const id = link.split("id=")[1];
 
       peer = new Peer(null, peerOpts);
 
       peer.on('open', () => {
         const connection = peer.connect(id);
-        setupConnection(connection);
+
+        connection.on('open', () => {
+          setupConnection(connection);
+          appendMessage("Connecté à " + id + " !");
+        });
+
+        connection.on('error', err => appendMessage("Erreur de connexion: " + err));
       });
 
       peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
+    // ==== Envoyer un message ====
     document.getElementById('sendBtn').onclick = () => {
       const txt = document.getElementById('input').value;
       if (conn && conn.open) {
@@ -114,5 +123,7 @@
   </script>
 </body>
 </html>
+
+
 
 
