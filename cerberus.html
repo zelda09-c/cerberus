@@ -25,7 +25,6 @@
   <button id="sendBtn">Envoyer</button>
 
   <script>
-    // ==== CONFIGURATION SERVEUR DE SIGNALISATION (pas besoin de PeerJS cloud) ====
     const peerOpts = {
       host: '0.peerjs.com',
       port: 443,
@@ -42,48 +41,64 @@
 
     let peer, conn;
 
-    // Génère un petit code SAS (ici juste 6 emojis pour vérification à la voix)
-    function generateSAS(key) {
-      const emojis = ["😀","🎲","🌍","🍕","🚀","🐱","🔥","🌈","⚡","🎧","🦄","🍀","🏆","💎","🍫","🎁"];
-      let out = "";
-      for (let i = 0; i < 6; i++) {
-        out += emojis[key.charCodeAt(i) % emojis.length];
-      }
-      return out;
-    }
-
-    function setupConnection(c) {
-      conn = c;
-      conn.on('open', () => {
-        const sas = generateSAS(conn.peer);
-        document.getElementById('sas').innerText = sas;
-        appendMessage("Connecté. Comparez le code SAS avec votre pote !");
-      });
-      conn.on('data', data => appendMessage("Lui: " + data));
-    }
-
     function appendMessage(msg) {
       const div = document.getElementById('messages');
       div.innerHTML += msg + "<br>";
       div.scrollTop = div.scrollHeight;
     }
 
+    function generateSAS(key) {
+      const emojis = ["😀","🎲","🌍","🍕","🚀","🐱","🔥","🌈","⚡","🎧","🦄","🍀","🏆","💎","🍫","🎁"];
+      let out = "";
+      for (let i = 0; i < 6; i++) {
+        out += emojis[key.charCodeAt(i % key.length) % emojis.length];
+      }
+      return out;
+    }
+
+    function setupConnection(c) {
+      conn = c;
+
+      conn.on('open', () => {
+        const sas = generateSAS(conn.peer);
+        document.getElementById('sas').innerText = sas;
+        appendMessage("Connecté. Comparez le code SAS avec votre pote !");
+      });
+
+      conn.on('data', data => appendMessage("Lui: " + data));
+      conn.on('close', () => appendMessage("Connexion fermée."));
+      conn.on('error', err => appendMessage("Erreur de connexion: " + err));
+    }
+
     document.getElementById('createBtn').onclick = () => {
       peer = new Peer(null, peerOpts);
+
       peer.on('open', id => {
         const link = location.href.split('#')[0] + "#id=" + id;
         appendMessage("Lien généré : " + link);
         prompt("Envoie ce lien à ton pote :", link);
       });
+
       peer.on('connection', setupConnection);
+      peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
     document.getElementById('joinBtn').onclick = () => {
       const link = document.getElementById('joinInput').value;
-      const id = new URL(link).hash.split("id=")[1];
+      if (!link.includes("id=")) {
+        alert("Lien invalide !");
+        return;
+      }
+      const id = link.split("id=")[1];
+
       peer = new Peer(null, peerOpts);
-      conn = peer.connect(id);
-      setupConnection(conn);
+
+      peer.on('open', () => {
+        const connection = peer.connect(id);
+        setupConnection(connection);
+      });
+
+      peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
     document.getElementById('sendBtn').onclick = () => {
@@ -92,8 +107,12 @@
         conn.send(txt);
         appendMessage("Moi: " + txt);
         document.getElementById('input').value = "";
+      } else {
+        appendMessage("Pas de connexion ouverte !");
       }
     };
   </script>
 </body>
 </html>
+
+
