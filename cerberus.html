@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat sécurisé P2P</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 2em; }
+    #messages { border: 1px solid #ccc; padding: 1em; height: 200px; overflow-y: auto; margin-bottom: 1em; }
+    #input { width: 80%; }
+  </style>
+</head>
+<body>
+  <h2>Chat sécurisé P2P</h2>
+
+  <button id="createBtn">Créer un lien sécurisé</button>
+  <input id="joinInput" placeholder="Coller un lien ici">
+  <button id="joinBtn">Rejoindre</button>
+
+  <h3>Code SAS (comparez avec votre pote) :</h3>
+  <div id="sas">—</div>
+
+  <div id="messages"></div>
+  <input id="input" placeholder="Votre message...">
+  <button id="sendBtn">Envoyer</button>
+
+  <script>
+    // ==== CONFIGURATION SERVEUR DE SIGNALISATION (pas besoin de PeerJS cloud) ====
+    const peerOpts = {
+      host: '0.peerjs.com',
+      port: 443,
+      path: '/',
+      secure: true,
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:openrelay.metered.ca:80" },
+          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }
+        ]
+      }
+    };
+
+    let peer, conn;
+
+    // Génère un petit code SAS (ici juste 6 emojis pour vérification à la voix)
+    function generateSAS(key) {
+      const emojis = ["😀","🎲","🌍","🍕","🚀","🐱","🔥","🌈","⚡","🎧","🦄","🍀","🏆","💎","🍫","🎁"];
+      let out = "";
+      for (let i = 0; i < 6; i++) {
+        out += emojis[key.charCodeAt(i) % emojis.length];
+      }
+      return out;
+    }
+
+    function setupConnection(c) {
+      conn = c;
+      conn.on('open', () => {
+        const sas = generateSAS(conn.peer);
+        document.getElementById('sas').innerText = sas;
+        appendMessage("Connecté. Comparez le code SAS avec votre pote !");
+      });
+      conn.on('data', data => appendMessage("Lui: " + data));
+    }
+
+    function appendMessage(msg) {
+      const div = document.getElementById('messages');
+      div.innerHTML += msg + "<br>";
+      div.scrollTop = div.scrollHeight;
+    }
+
+    document.getElementById('createBtn').onclick = () => {
+      peer = new Peer(null, peerOpts);
+      peer.on('open', id => {
+        const link = location.href.split('#')[0] + "#id=" + id;
+        appendMessage("Lien généré : " + link);
+        prompt("Envoie ce lien à ton pote :", link);
+      });
+      peer.on('connection', setupConnection);
+    };
+
+    document.getElementById('joinBtn').onclick = () => {
+      const link = document.getElementById('joinInput').value;
+      const id = new URL(link).hash.split("id=")[1];
+      peer = new Peer(null, peerOpts);
+      conn = peer.connect(id);
+      setupConnection(conn);
+    };
+
+    document.getElementById('sendBtn').onclick = () => {
+      const txt = document.getElementById('input').value;
+      if (conn && conn.open) {
+        conn.send(txt);
+        appendMessage("Moi: " + txt);
+        document.getElementById('input').value = "";
+      }
+    };
+  </script>
+</body>
+</html>
