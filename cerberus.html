@@ -8,6 +8,7 @@
     body { font-family: sans-serif; margin: 2em; }
     #messages { border: 1px solid #ccc; padding: 1em; height: 200px; overflow-y: auto; margin-bottom: 1em; }
     #input { width: 80%; }
+    button { margin-right: 0.5em; }
   </style>
 </head>
 <body>
@@ -17,7 +18,7 @@
   <input id="joinInput" placeholder="Coller un lien ici">
   <button id="joinBtn">Rejoindre</button>
 
-  <h3>Code SAS (comparez avec votre pote) :</h3>
+  <h3>Code SAS :</h3>
   <div id="sas">—</div>
 
   <div id="messages"></div>
@@ -33,7 +34,7 @@
       config: {
         iceServers: [
           { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:openrelay.metered.ca:80" },
+          { urls: "stun:stun1.l.google.com:19302" },
           { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }
         ]
       }
@@ -66,11 +67,24 @@
       });
 
       conn.on('data', data => appendMessage("Lui: " + data));
-      conn.on('close', () => appendMessage("Connexion fermée."));
+      conn.on('close', () => {
+        appendMessage("Connexion fermée. Tentative de reconnexion...");
+        reconnect();
+      });
       conn.on('error', err => appendMessage("Erreur de connexion: " + err));
     }
 
-    // ==== Créer un lien ====
+    function reconnect() {
+      if (!peer || !conn) return;
+      try {
+        const targetId = conn.peer;
+        conn = peer.connect(targetId);
+        setupConnection(conn);
+      } catch (e) {
+        appendMessage("Impossible de reconnecter pour l'instant.");
+      }
+    }
+
     document.getElementById('createBtn').onclick = () => {
       peer = new Peer(null, peerOpts);
 
@@ -84,7 +98,6 @@
       peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
-    // ==== Rejoindre un lien ====
     document.getElementById('joinBtn').onclick = () => {
       const link = document.getElementById('joinInput').value;
       const id = link.split("id=")[1];
@@ -97,19 +110,16 @@
 
       peer.on('open', () => {
         const connection = peer.connect(id);
-
         connection.on('open', () => {
           setupConnection(connection);
           appendMessage("Connecté à " + id + " !");
         });
-
         connection.on('error', err => appendMessage("Erreur de connexion: " + err));
       });
 
       peer.on('error', err => appendMessage("Erreur Peer: " + err));
     };
 
-    // ==== Envoyer un message ====
     document.getElementById('sendBtn').onclick = () => {
       const txt = document.getElementById('input').value;
       if (conn && conn.open) {
@@ -123,6 +133,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
