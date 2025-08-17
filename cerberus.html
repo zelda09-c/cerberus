@@ -1,141 +1,336 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Chat sécurisé P2P</title>
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <style>
-    body { font-family: sans-serif; margin: 2em; }
-    #messages { border: 1px solid #ccc; padding: 1em; height: 200px; overflow-y: auto; margin-bottom: 1em; }
-    #input { width: 80%; }
-    button { margin-right: 0.5em; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerberus - Login</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: linear-gradient(to bottom, #87CEEB, #0B3D91);
+}
+
+/* Containers */
+.container {
+    text-align: center;
+    padding-top: 60px;
+}
+
+h1 {
+    font-size: 72px;
+    margin: 0;
+}
+
+.black-part { color: black; }
+.red-part { color: red; font-family: 'Courier New', monospace; }
+
+/* Formulaire */
+.form-box {
+    margin-top: 40px;
+    padding: 30px;
+    border: 2px solid red;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.5);
+    display: inline-block;
+    text-align: left;
+    font-size: 18px;
+}
+
+.form-box input {
+    display: block;
+    width: 280px;
+    margin: 15px 0;
+    padding: 12px;
+    border: 2px solid red;
+    border-radius: 5px;
+    background: black;
+    color: white;
+    font-size: 18px;
+}
+
+.form-box button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: black;
+    color: white;
+    border: 2px solid red;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.form-box button:hover { background: red; }
+
+.link {
+    color: red;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-left: 10px;
+    font-size: 16px;
+}
+
+.hidden { display: none; }
+
+/* Page home */
+#home {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    background: linear-gradient(to bottom, #ff4c4c, #7a0000);
+    color: white;
+    text-align: center;
+    position: relative;
+}
+
+#home-header {
+    width: 100%;
+    display: flex;
+    justify-content: center; /* Centre le titre */
+    align-items: center;
+    padding: 20px 0;
+    position: relative;
+}
+
+#menu-left {
+    position: absolute; /* Garde le menu à gauche */
+    left: 40px;
+    font-size: 20px;
+    color: white;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Page aiguille */
+#needle-game {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    background-color: #78866B;
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+}
+
+#needle-game input {
+    margin-top: 30px;
+    padding: 10px;
+    font-size: 18px;
+    width: 200px;
+    border-radius: 5px;
+    border: none;
+    text-align: center;
+}
+
+#needle-game button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    font-size: 18px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: white;
+    color: black;
+}
+
+/* Page Cyberarmes */
+#cyberarmes {
+    display: none;
+    width: 100%;
+    height: 100vh;
+    background-color: #1a1a1a;
+    color: #00ff00;
+    text-align: center;
+    padding-top: 50px;
+    font-family: 'Courier New', monospace;
+}
+
+#cyberarmes h1 { font-size: 48px; margin-bottom: 40px; }
+#cyberarmes .link { font-size: 24px; display: block; margin-top: 20px; cursor: pointer; color: #00ff00; text-decoration: underline; }
+
+/* Bloc préformaté */
+#bash-script {
+    display: none;
+    text-align: left;
+    background: black;
+    padding: 20px;
+    margin: 20px auto;
+    width: 80%;
+    border: 2px solid #00ff00;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    font-family: 'Courier New', monospace;
+}
+</style>
 </head>
 <body>
-  <h2>Chat sécurisé P2P</h2>
+    <!-- LOGIN / REGISTER -->
+    <div class="container" id="login-container">
+        <h1><span class="black-part">Cerbe</span><span class="red-part">rus</span></h1>
 
-  <button id="createBtn">Créer un lien sécurisé</button>
-  <input id="joinInput" placeholder="Coller un lien ici">
-  <button id="joinBtn">Rejoindre</button>
+        <!-- Login -->
+        <div id="login-box" class="form-box">
+            <label>Pseudo :</label>
+            <input type="text" id="login-username" placeholder="Entrer votre pseudo">
+            <label>Mot de passe :</label>
+            <input type="password" id="login-password" placeholder="Entrer votre mot de passe">
+            <button onclick="login()">Entrer</button>
+            <span class="link" onclick="showRegister()">Créer un compte</span>
+        </div>
 
-  <h3>Code SAS :</h3>
-  <div id="sas">—</div>
+        <!-- Register -->
+        <div id="register-box" class="form-box hidden">
+            <label>Pseudo :</label>
+            <input type="text" id="register-username" placeholder="Choisir un pseudo">
+            <label>Mot de passe :</label>
+            <input type="password" id="register-password" placeholder="Choisir un mot de passe">
+            <label>Confirmer mot de passe :</label>
+            <input type="password" id="register-confirm" placeholder="Retaper le mot de passe">
+            <button onclick="register()">Enregistrer</button>
+            <span class="link" onclick="showLogin()">Retour au login</span>
+        </div>
+    </div>
 
-  <div id="messages"></div>
-  <input id="input" placeholder="Votre message...">
-  <button id="sendBtn">Envoyer</button>
+    <!-- PAGE HOME -->
+    <div id="home">
+        <div id="home-header">
+            <div id="menu-left" onclick="goToNeedleGame()">Cyberarmes de défense</div>
+            <h1><span class="black-part">Cerbe</span><span class="red-part">rus</span></h1>
+        </div>
+        <div id="success-msg" style="margin-top:200px;font-size:28px;">✅ Connexion réussie ! Bienvenue dans Cerberus 🔥</div>
+    </div>
 
-  <script>
-    const peerOpts = {
-      host: '0.peerjs.com',
-      port: 443,
-      path: '/',
-      secure: true,
-      config: {
-        iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" },
-          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }
-        ]
-      }
-    };
+    <!-- JEUX DE L'AIGUILLE -->
+    <div id="needle-game">
+        <h1>Épreuve de l'aiguille</h1>
+        <div id="generated-code" style="margin-top:40px;font-size:28px;font-weight:bold;"></div>
+        <input type="text" id="user-code" placeholder="Entrez le code">
+        <br>
+        <button onclick="checkCode()">Valider</button>
+        <button onclick="returnHome()">Retour</button>
+    </div>
 
-    let peer, conn;
+    <!-- PAGE CYBERARMES -->
+    <div id="cyberarmes">
+        <h1>Cyberarmes de défense</h1>
+        <span class="link" id="anti-ddos-link">Anti-DDoS</span>
+        <pre id="bash-script">
+#!/bin/bash
+# Script anti-DDoS temporaire à lancer en cas d'attaque
 
-    function appendMessage(msg) {
-      const div = document.getElementById('messages');
-      div.innerHTML += msg + "<br>";
-      div.scrollTop = div.scrollHeight;
+# Port de ton serveur web (HTTP)
+PORT=80
+# Seuil maximum de connexions par IP en 60 secondes
+SEUIL=20
+
+echo "Activation temporaire des protections anti-DDoS sur le port $PORT..."
+
+# Créer une chaîne temporaire DDOS
+iptables -N TEMP_DDOS 2>/dev/null
+
+# Ajouter la chaîne à INPUT
+iptables -I INPUT -p tcp --dport $PORT -j TEMP_DDOS
+
+# Détecter et bloquer les IP qui dépassent le seuil
+iptables -A TEMP_DDOS -m state --state NEW -m recent --set
+iptables -A TEMP_DDOS -m state --state NEW -m recent --update --seconds 60 --hitcount $SEUIL -j DROP
+
+# Tout le reste passe normalement
+iptables -A TEMP_DDOS -j RETURN
+
+echo "Protection active. Lancer le script à nouveau pour stopper les règles."
+
+# Pour stopper la protection, tu peux exécuter ce script avec l'argument "stop" :
+if [ "$1" == "stop" ]; then
+    echo "Désactivation de la protection anti-DDoS..."
+    iptables -D INPUT -p tcp --dport $PORT -j TEMP_DDOS 2>/dev/null
+    iptables -F TEMP_DDOS 2>/dev/null
+    iptables -X TEMP_DDOS 2>/dev/null
+    echo "Protection désactivée."
+    exit 0
+fi
+        </pre>
+    </div>
+
+<script>
+// Switch Login / Register
+function showRegister() {
+    document.getElementById("login-box").classList.add("hidden");
+    document.getElementById("register-box").classList.remove("hidden");
+}
+function showLogin() {
+    document.getElementById("register-box").classList.add("hidden");
+    document.getElementById("login-box").classList.remove("hidden");
+}
+
+// Register / Login logic
+function register() {
+    let username = document.getElementById("register-username").value;
+    let password = document.getElementById("register-password").value;
+    let confirm = document.getElementById("register-confirm").value;
+
+    if(!username || !password){ alert("Veuillez remplir tous les champs."); return; }
+    if(password!==confirm){ alert("Les mots de passe ne correspondent pas."); return; }
+
+    localStorage.setItem(username, password);
+    alert("Compte créé avec succès !");
+    showLogin();
+}
+
+function login() {
+    let username = document.getElementById("login-username").value;
+    let password = document.getElementById("login-password").value;
+
+    let stored = localStorage.getItem(username);
+    if(stored && stored === password) {
+        document.getElementById("login-container").style.display="none";
+        document.getElementById("home").style.display="block";
+    } else {
+        alert("Pseudo ou mot de passe incorrect.");
     }
+}
 
-    function generateSAS(key) {
-      const emojis = ["😀","🎲","🌍","🍕","🚀","🐱","🔥","🌈","⚡","🎧","🦄","🍀","🏆","💎","🍫","🎁"];
-      let out = "";
-      for (let i = 0; i < 6; i++) {
-        out += emojis[key.charCodeAt(i % key.length) % emojis.length];
-      }
-      return out;
+// Needle game
+let currentCode = "";
+function goToNeedleGame() {
+    document.getElementById("home").style.display="none";
+    document.getElementById("needle-game").style.display="block";
+    generateCode();
+}
+
+function generateCode() {
+    currentCode = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById("generated-code").innerText = currentCode;
+}
+
+function checkCode() {
+    let userInput = document.getElementById("user-code").value;
+    if(userInput === currentCode) {
+        alert("Code validé !");
+        document.getElementById("needle-game").style.display="none";
+        document.getElementById("cyberarmes").style.display="block";
+    } else {
+        alert("Code incorrect, réessayez !");
     }
+}
 
-    function setupConnection(c) {
-      conn = c;
+function returnHome() {
+    document.getElementById("needle-game").style.display="none";
+    document.getElementById("home").style.display="block";
+}
 
-      conn.on('open', () => {
-        const sas = generateSAS(conn.peer);
-        document.getElementById('sas').innerText = sas;
-        appendMessage("Connecté. Comparez le code SAS avec votre pote !");
-      });
-
-      conn.on('data', data => appendMessage("Lui: " + data));
-      conn.on('close', () => {
-        appendMessage("Connexion fermée. Tentative de reconnexion...");
-        reconnect();
-      });
-      conn.on('error', err => appendMessage("Erreur de connexion: " + err));
+// Affichage script Bash
+document.getElementById("anti-ddos-link").addEventListener("click", function() {
+    let script = document.getElementById("bash-script");
+    if(script.style.display === "none") {
+        script.style.display = "block";
+    } else {
+        script.style.display = "none";
     }
-
-    function reconnect() {
-      if (!peer || !conn) return;
-      try {
-        const targetId = conn.peer;
-        conn = peer.connect(targetId);
-        setupConnection(conn);
-      } catch (e) {
-        appendMessage("Impossible de reconnecter pour l'instant.");
-      }
-    }
-
-    document.getElementById('createBtn').onclick = () => {
-      peer = new Peer(null, peerOpts);
-
-      peer.on('open', id => {
-        const link = location.href.split('#')[0] + "#id=" + id;
-        appendMessage("Lien généré : " + link);
-        prompt("Envoie ce lien à ton pote :", link);
-      });
-
-      peer.on('connection', setupConnection);
-      peer.on('error', err => appendMessage("Erreur Peer: " + err));
-    };
-
-    document.getElementById('joinBtn').onclick = () => {
-      const link = document.getElementById('joinInput').value;
-      const id = link.split("id=")[1];
-      if (!id) {
-        alert("Lien invalide !");
-        return;
-      }
-
-      peer = new Peer(null, peerOpts);
-
-      peer.on('open', () => {
-        const connection = peer.connect(id);
-        connection.on('open', () => {
-          setupConnection(connection);
-          appendMessage("Connecté à " + id + " !");
-        });
-        connection.on('error', err => appendMessage("Erreur de connexion: " + err));
-      });
-
-      peer.on('error', err => appendMessage("Erreur Peer: " + err));
-    };
-
-    document.getElementById('sendBtn').onclick = () => {
-      const txt = document.getElementById('input').value;
-      if (conn && conn.open) {
-        conn.send(txt);
-        appendMessage("Moi: " + txt);
-        document.getElementById('input').value = "";
-      } else {
-        appendMessage("Pas de connexion ouverte !");
-      }
-    };
-  </script>
+});
+</script>
 </body>
 </html>
-
-
-
-
-
 
